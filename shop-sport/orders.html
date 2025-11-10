@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Заказы - Спортивный магазин</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f5; }
+        
+        .top-bar { background: #1a1a1a; color: white; padding: 8px 0; font-size: 13px; }
+        .top-bar .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; display: flex; justify-content: space-between; }
+        .top-bar a { color: white; text-decoration: none; margin-left: 15px; }
+        
+        .header { background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 100; }
+        .header .container { max-width: 1200px; margin: 0 auto; padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; }
+        .logo { font-size: 28px; font-weight: bold; color: #ff6b35; }
+        .header-icons { display: flex; gap: 20px; align-items: center; }
+        .header-icons a { color: #333; text-decoration: none; font-size: 14px; display: flex; align-items: center; gap: 5px; }
+        .theme-toggle { background: none; border: 2px solid #e0e0e0; padding: 8px 12px; border-radius: 20px; cursor: pointer; font-size: 18px; transition: all 0.3s; }
+        .theme-toggle:hover { background: #f5f5f5; }
+        
+        body.dark-theme { background: #1a1a1a; color: #e0e0e0; }
+        body.dark-theme .top-bar { background: #0d0d0d; }
+        body.dark-theme .header { background: #2c2c2c; box-shadow: 0 2px 5px rgba(0,0,0,0.5); }
+        body.dark-theme .logo { color: #ff6b35; }
+        body.dark-theme .header-icons a { color: #e0e0e0; }
+        body.dark-theme .theme-toggle { border-color: #444; }
+        body.dark-theme .theme-toggle:hover { background: #3a3a3a; }
+        body.dark-theme .nav { background: #1f1f1f; }
+        body.dark-theme .nav a { color: #e0e0e0; }
+        body.dark-theme .nav a:hover, body.dark-theme .nav a.active { background: #2c2c2c; }
+        body.dark-theme .section-title { color: #e0e0e0; }
+        body.dark-theme .orders-content { background: #2c2c2c; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+        body.dark-theme .order-item { border-bottom-color: #444; }
+        body.dark-theme .order-item:hover { background: #333; }
+        body.dark-theme .order-product { color: #e0e0e0; }
+        body.dark-theme .order-id, body.dark-theme .order-details, body.dark-theme .order-date { color: #999; }
+        
+        .nav { background: #2c3e50; }
+        .nav .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; display: flex; gap: 5px; }
+        .nav a { color: white; text-decoration: none; padding: 15px 20px; display: block; transition: background 0.3s; }
+        .nav a:hover, .nav a.active { background: #34495e; }
+        
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        
+        .section-title { font-size: 28px; margin: 20px 0; color: #2c3e50; }
+        
+        .orders-content { background: white; border-radius: 12px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .order-item { padding: 20px; border-bottom: 1px solid #e0e0e0; display: flex; justify-content: space-between; align-items: center; transition: background 0.3s; }
+        .order-item:hover { background: #f9f9f9; }
+        .order-item:last-child { border-bottom: none; }
+        .order-info { flex: 1; }
+        .order-id { font-size: 14px; color: #666; margin-bottom: 5px; }
+        .order-product { font-size: 18px; font-weight: 600; color: #2c3e50; margin-bottom: 5px; }
+        .order-details { font-size: 14px; color: #666; }
+        .order-price { font-size: 20px; font-weight: bold; color: #e74c3c; margin: 0 30px; }
+        .order-status { padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: 600; }
+        .order-status.pending { background: #fff3cd; color: #856404; }
+        .order-status.completed { background: #d4edda; color: #155724; }
+        .order-date { font-size: 14px; color: #666; min-width: 100px; text-align: right; }
+        
+        .empty-orders { text-align: center; padding: 80px 20px; }
+        .empty-orders-icon { font-size: 100px; margin-bottom: 20px; }
+        .empty-orders h3 { font-size: 24px; color: #2c3e50; margin-bottom: 10px; }
+        .empty-orders p { color: #666; margin-bottom: 30px; }
+        .shop-btn { background: #ff6b35; color: white; border: none; padding: 15px 40px; border-radius: 30px; font-size: 16px; cursor: pointer; font-weight: 600; text-decoration: none; display: inline-block; transition: all 0.3s; }
+        .shop-btn:hover { background: #e55a2b; transform: translateY(-2px); }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <div class="container">
+            <div>📞 +7 (999) 123-45-67 | 📧 info@sport-shop.ru</div>
+            <div>Добро пожаловать! <a href="/logout">Выйти</a></div>
+        </div>
+    </div>
+    
+    <div class="header">
+        <div class="container">
+            <div class="logo">🏃 SPORT SHOP</div>
+            <div class="header-icons">
+                <button class="theme-toggle" onclick="toggleTheme()" title="Переключить тему">🌙</button>
+                <a href="/cart">🛒 Корзина</a>
+                <a href="/orders">📋 Заказы</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="nav">
+        <div class="container">
+            <a href="/">Главная</a>
+            <a href="/products">Каталог</a>
+            <a href="/cart">Корзина</a>
+            <a href="/orders" class="active">Заказы</a>
+            <a href="/admin" id="adminLink" style="display:none;">Админ-панель</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <h2 class="section-title">📋 Мои заказы</h2>
+        
+        <div class="orders-content" id="ordersContent"></div>
+    </div>
+    
+    <script>
+        fetch('/api/orders')
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('HTTP error ' + response.status);
+                }
+                return response.json();
+            })
+            .then(orders => {
+                const container = document.getElementById('ordersContent');
+                container.innerHTML = '';
+                
+                if(!orders || orders.length === 0) {
+                    container.innerHTML = '<div class="empty-orders"><div class="empty-orders-icon">📋</div><h3>Заказов пока нет</h3><p>Оформите первый заказ в каталоге</p><a href="/products" class="shop-btn">🛍️ Перейти в каталог</a></div>';
+                    return;
+                }
+                
+                orders.forEach(order => {
+                    const div = document.createElement('div');
+                    div.className = 'order-item';
+                    const date = new Date(order.order_date).toLocaleDateString('ru-RU');
+                    const statusText = order.status === 'completed' ? 'Выполнен' : 'В обработке';
+                    div.innerHTML = `
+                        <div class="order-info">
+                            <div class="order-id">Заказ #${order.id}</div>
+                            <div class="order-product">${order.product_name || 'Товар #' + order.product_id}</div>
+                            <div class="order-details">Количество: ${order.quantity} шт.</div>
+                        </div>
+                        <div class="order-price">${order.total_price.toLocaleString()} ₽</div>
+                        <div class="order-status ${order.status}">${statusText}</div>
+                        <div class="order-date">${date}</div>
+                    `;
+                    container.appendChild(div);
+                });
+            })
+            .catch(err => {
+                console.error('Ошибка загрузки заказов:', err);
+                const container = document.getElementById('ordersContent');
+                container.innerHTML = '<div class="empty-orders"><div class="empty-orders-icon">📋</div><h3>Заказов пока нет</h3><p>Оформите первый заказ в каталоге</p><a href="/products" class="shop-btn">🛍️ Перейти в каталог</a></div>';
+            });
+        
+        function toggleTheme() {
+            document.body.classList.toggle('dark-theme');
+            const isDark = document.body.classList.contains('dark-theme');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            document.querySelector('.theme-toggle').textContent = isDark ? '☀️' : '🌙';
+        }
+        
+        if(localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark-theme');
+            document.querySelector('.theme-toggle').textContent = '☀️';
+        }
+        
+        fetch('/api/users')
+            .then(response => {
+                if(response.ok) {
+                    document.getElementById('adminLink').style.display = 'block';
+                }
+            })
+            .catch(() => {});
+    </script>
+</body>
+</html>

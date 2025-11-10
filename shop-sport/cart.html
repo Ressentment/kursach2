@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Корзина - Спортивный магазин</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f5; }
+        
+        .top-bar { background: #1a1a1a; color: white; padding: 8px 0; font-size: 13px; }
+        .top-bar .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; display: flex; justify-content: space-between; }
+        .top-bar a { color: white; text-decoration: none; margin-left: 15px; }
+        
+        .header { background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 100; }
+        .header .container { max-width: 1200px; margin: 0 auto; padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; }
+        .logo { font-size: 28px; font-weight: bold; color: #ff6b35; }
+        .header-icons { display: flex; gap: 20px; align-items: center; }
+        .header-icons a { color: #333; text-decoration: none; font-size: 14px; display: flex; align-items: center; gap: 5px; }
+        .theme-toggle { background: none; border: 2px solid #e0e0e0; padding: 8px 12px; border-radius: 20px; cursor: pointer; font-size: 18px; transition: all 0.3s; }
+        .theme-toggle:hover { background: #f5f5f5; }
+        
+        body.dark-theme { background: #1a1a1a; color: #e0e0e0; }
+        body.dark-theme .top-bar { background: #0d0d0d; }
+        body.dark-theme .header { background: #2c2c2c; box-shadow: 0 2px 5px rgba(0,0,0,0.5); }
+        body.dark-theme .logo { color: #ff6b35; }
+        body.dark-theme .header-icons a { color: #e0e0e0; }
+        body.dark-theme .theme-toggle { border-color: #444; }
+        body.dark-theme .theme-toggle:hover { background: #3a3a3a; }
+        body.dark-theme .nav { background: #1f1f1f; }
+        body.dark-theme .nav a { color: #e0e0e0; }
+        body.dark-theme .nav a:hover, body.dark-theme .nav a.active { background: #2c2c2c; }
+        body.dark-theme .section-title { color: #e0e0e0; }
+        body.dark-theme .cart-content { background: #2c2c2c; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+        body.dark-theme .cart-item { border-bottom-color: #444; }
+        body.dark-theme .cart-item:hover { background: #333; }
+        body.dark-theme .item-name { color: #e0e0e0; }
+        body.dark-theme .item-total { color: #e0e0e0; }
+        body.dark-theme .promo-section { background: #3a3a00; border-color: #666600; }
+        body.dark-theme .promo-section h3 { color: #ffeb3b; }
+        body.dark-theme .promo-input { background: #2c2c2c; border-color: #666600; color: #e0e0e0; }
+        body.dark-theme .promo-hint { color: #999; }
+        
+        .nav { background: #2c3e50; }
+        .nav .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; display: flex; gap: 5px; }
+        .nav a { color: white; text-decoration: none; padding: 15px 20px; display: block; transition: background 0.3s; }
+        .nav a:hover, .nav a.active { background: #34495e; }
+        
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        
+        .section-title { font-size: 28px; margin: 20px 0; color: #2c3e50; }
+        
+        .cart-content { background: white; border-radius: 12px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .cart-items { margin-bottom: 30px; }
+        .cart-item { display: flex; align-items: center; padding: 20px; border-bottom: 1px solid #e0e0e0; transition: background 0.3s; }
+        .cart-item:hover { background: #f9f9f9; }
+        .cart-item:last-child { border-bottom: none; }
+        .item-info { flex: 1; }
+        .item-name { font-size: 18px; font-weight: 600; color: #2c3e50; margin-bottom: 5px; }
+        .item-price { font-size: 16px; color: #e74c3c; font-weight: bold; }
+        .item-quantity { display: flex; align-items: center; gap: 15px; margin: 0 30px; }
+        .qty-btn { background: #3498db; color: white; border: none; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; font-size: 18px; font-weight: bold; transition: all 0.3s; }
+        .qty-btn:hover { background: #2980b9; transform: scale(1.1); }
+        .qty-value { font-size: 18px; font-weight: 600; min-width: 30px; text-align: center; }
+        .item-total { font-size: 20px; font-weight: bold; color: #2c3e50; min-width: 120px; text-align: right; }
+        .remove-btn { background: #e74c3c; color: white; border: none; padding: 10px 20px; border-radius: 20px; cursor: pointer; font-weight: 600; transition: all 0.3s; }
+        .remove-btn:hover { background: #c0392b; }
+        
+        .promo-section { background: #fff3cd; padding: 20px; border-radius: 12px; margin-bottom: 20px; border: 2px dashed #ffc107; }
+        .promo-section h3 { color: #856404; margin-bottom: 15px; font-size: 18px; }
+        .promo-input { padding: 12px 20px; border: 2px solid #ffc107; border-radius: 25px; font-size: 15px; width: 60%; margin-right: 10px; }
+        .promo-btn { background: #ffc107; color: #856404; border: none; padding: 12px 30px; border-radius: 25px; cursor: pointer; font-weight: 600; transition: all 0.3s; }
+        .promo-btn:hover { background: #ffb300; }
+        .discount-info { display: none; background: #d4edda; padding: 12px; border-radius: 8px; margin-top: 15px; color: #155724; font-weight: 600; border: 1px solid #c3e6cb; }
+        .promo-hint { margin-top: 10px; font-size: 12px; color: #856404; }
+        
+        .cart-summary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 12px; text-align: center; }
+        .cart-summary h3 { font-size: 24px; margin-bottom: 20px; }
+        .total-price { font-size: 36px; font-weight: bold; margin: 20px 0; }
+        .final-price { display: none; font-size: 28px; margin: 15px 0; background: rgba(255,255,255,0.2); padding: 15px; border-radius: 10px; }
+        .checkout-btn { background: #27ae60; color: white; border: none; padding: 15px 50px; border-radius: 30px; font-size: 18px; cursor: pointer; font-weight: 600; transition: all 0.3s; margin-top: 10px; }
+        .checkout-btn:hover { background: #219a52; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        
+        .empty-cart { text-align: center; padding: 80px 20px; }
+        .empty-cart-icon { font-size: 100px; margin-bottom: 20px; }
+        .empty-cart h3 { font-size: 24px; color: #2c3e50; margin-bottom: 10px; }
+        .empty-cart p { color: #666; margin-bottom: 30px; }
+        .shop-btn { background: #ff6b35; color: white; border: none; padding: 15px 40px; border-radius: 30px; font-size: 16px; cursor: pointer; font-weight: 600; text-decoration: none; display: inline-block; transition: all 0.3s; }
+        .shop-btn:hover { background: #e55a2b; transform: translateY(-2px); }
+        
+        .notification { position: fixed; top: 20px; right: 20px; background: #27ae60; color: white; padding: 15px 25px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); z-index: 1000; transform: translateX(400px); transition: all 0.3s; }
+        .notification.show { transform: translateX(0); }
+        .notification.error { background: #e74c3c; }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <div class="container">
+            <div>📞 +7 (999) 123-45-67 | 📧 info@sport-shop.ru</div>
+            <div>Добро пожаловать! <a href="/logout">Выйти</a></div>
+        </div>
+    </div>
+    
+    <div class="header">
+        <div class="container">
+            <div class="logo">🏃 SPORT SHOP</div>
+            <div class="header-icons">
+                <button class="theme-toggle" onclick="toggleTheme()" title="Переключить тему">🌙</button>
+                <a href="/cart">🛒 Корзина</a>
+                <a href="/orders">📋 Заказы</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="nav">
+        <div class="container">
+            <a href="/">Главная</a>
+            <a href="/products">Каталог</a>
+            <a href="/cart" class="active">Корзина</a>
+            <a href="/orders">Заказы</a>
+            <a href="/admin" id="adminLink" style="display:none;">Админ-панель</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <h2 class="section-title">🛒 Ваша корзина</h2>
+        
+        <div class="cart-content">
+            <div class="cart-items" id="cartItems"></div>
+            
+            <div id="cartSummarySection" style="display:none;">
+                <div class="promo-section">
+                    <h3>🎫 Есть промокод?</h3>
+                    <input type="text" id="promoInput" placeholder="Введите промокод">
+                    <button onclick="applyPromo()" class="promo-btn">Применить</button>
+                    <div id="discountInfo" class="discount-info"></div>
+                    <div class="promo-hint">💡 Доступные промокоды: SPORT10, SALE20, VIP30</div>
+                </div>
+                
+                <div class="cart-summary">
+                    <h3>💰 Итого к оплате</h3>
+                    <div class="total-price"><span id="totalPrice">0</span> ₽</div>
+                    <div id="finalPrice" class="final-price">Со скидкой: <span id="finalPriceValue">0</span> ₽</div>
+                    <button class="checkout-btn" onclick="checkout()">✨ Оформить заказ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function loadCart() {
+            fetch('/api/cart')
+                .then(response => response.json())
+                .then(items => {
+                    const container = document.getElementById('cartItems');
+                    container.innerHTML = '';
+                    let total = 0;
+                    
+                    if(items.length === 0) {
+                        container.innerHTML = '<div class="empty-cart"><div class="empty-cart-icon">🛒</div><h3>Корзина пуста</h3><p>Добавьте товары из каталога</p><a href="/products" class="shop-btn">🛍️ Перейти в каталог</a></div>';
+                        document.getElementById('cartSummarySection').style.display = 'none';
+                        return;
+                    }
+                    document.getElementById('cartSummarySection').style.display = 'block';
+                    
+                    items.forEach(item => {
+                        const itemTotal = item.price * item.quantity;
+                        total += itemTotal;
+                        const div = document.createElement('div');
+                        div.className = 'cart-item';
+                        div.innerHTML = `
+                            <div class="item-info">
+                                <div class="item-name">${item.name}</div>
+                                <div class="item-price">${item.price.toLocaleString()} ₽</div>
+                            </div>
+                            <div class="item-quantity">
+                                <button class="qty-btn" onclick="updateQuantity(${item.id}, ${item.quantity - 1})">−</button>
+                                <span class="qty-value">${item.quantity}</span>
+                                <button class="qty-btn" onclick="updateQuantity(${item.id}, ${item.quantity + 1})">+</button>
+                            </div>
+                            <div class="item-total">${itemTotal.toLocaleString()} ₽</div>
+                            <button class="remove-btn" onclick="removeFromCart(${item.id})">🗑️ Удалить</button>
+                        `;
+                        container.appendChild(div);
+                    });
+                    
+                    document.getElementById('totalPrice').textContent = total.toLocaleString();
+                });
+        }
+
+        function updateQuantity(id, newQuantity) {
+            if(newQuantity <= 0) {
+                removeFromCart(id);
+                return;
+            }
+            
+            fetch('/api/cart/update', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: `id=${id}&quantity=${newQuantity}`
+            }).then(() => loadCart());
+        }
+
+        function removeFromCart(id) {
+            fetch(`/api/cart/remove/${id}`, {method: 'DELETE'})
+                .then(() => loadCart());
+        }
+
+        function showNotification(message, isError) {
+            var notification = document.createElement('div');
+            notification.className = 'notification' + (isError ? ' error' : '');
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => notification.classList.add('show'), 100);
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+        
+        var currentDiscount = 0;
+        var appliedPromo = '';
+        
+        function applyPromo() {
+            const code = document.getElementById('promoInput').value.trim();
+            if(!code) return;
+            
+            fetch('/api/promo/check', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: 'code=' + code
+            })
+            .then(response => {
+                if(!response.ok) throw new Error('Invalid promo');
+                return response.json();
+            })
+            .then(promo => {
+                currentDiscount = promo.discount;
+                appliedPromo = promo.code;
+                document.getElementById('discountInfo').style.display = 'block';
+                document.getElementById('discountInfo').textContent = '✅ Промокод "' + promo.code + '" применен! Скидка: ' + promo.discount + '%';
+                updateTotal();
+                showNotification('🎉 Промокод применен!', false);
+            })
+            .catch(() => {
+                showNotification('❌ Неверный промокод', true);
+            });
+        }
+        
+        function updateTotal() {
+            const totalElement = document.getElementById('totalPrice');
+            const total = parseFloat(totalElement.textContent.replace(/\s/g, ''));
+            
+            if(currentDiscount > 0) {
+                const discounted = total * (1 - currentDiscount / 100);
+                document.getElementById('finalPrice').style.display = 'block';
+                document.getElementById('finalPriceValue').textContent = Math.round(discounted).toLocaleString();
+            } else {
+                document.getElementById('finalPrice').style.display = 'none';
+            }
+        }
+        
+        function checkout() {
+            var msg = appliedPromo ? 'Оформить заказ со скидкой ' + currentDiscount + '%?' : 'Оформить заказ?';
+            if(confirm(msg)) {
+                fetch('/api/cart/checkout', {method: 'POST'})
+                    .then(() => {
+                        showNotification('🎉 Заказ успешно оформлен!', false);
+                        currentDiscount = 0;
+                        appliedPromo = '';
+                        loadCart();
+                    })
+                    .catch(() => showNotification('❌ Ошибка оформления заказа', true));
+            }
+        }
+
+        loadCart();
+        
+        function toggleTheme() {
+            document.body.classList.toggle('dark-theme');
+            const isDark = document.body.classList.contains('dark-theme');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            document.querySelector('.theme-toggle').textContent = isDark ? '☀️' : '🌙';
+        }
+        
+        if(localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark-theme');
+            document.querySelector('.theme-toggle').textContent = '☀️';
+        }
+        
+        fetch('/api/users')
+            .then(response => {
+                if(response.ok) {
+                    document.getElementById('adminLink').style.display = 'block';
+                }
+            })
+            .catch(() => {});
+    </script>
+</body>
+</html>

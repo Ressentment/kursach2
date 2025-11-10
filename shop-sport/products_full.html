@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Главная - Спортивный магазин</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(to bottom, #e3f2fd 0%, #ffffff 100%); min-height: 100vh; }
+        
+        .top-bar { background: linear-gradient(135deg, #42a5f5 0%, #1976d2 100%); color: white; padding: 12px 0; box-shadow: 0 2px 10px rgba(33,150,243,0.2); }
+        .top-bar .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 24px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+        .user-menu { display: flex; gap: 20px; align-items: center; font-size: 14px; }
+        .user-menu a { color: white; text-decoration: none; transition: opacity 0.3s; }
+        .user-menu a:hover { opacity: 0.8; }
+        
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        
+        .header { text-align: center; padding: 40px 20px; background: white; border-radius: 20px; margin-bottom: 30px; box-shadow: 0 4px 20px rgba(33,150,243,0.1); border: 1px solid rgba(33,150,243,0.1); }
+        .header h1 { font-size: 2.5em; color: #1976d2; margin-bottom: 10px; }
+        .header p { font-size: 1.1em; color: #64b5f6; }
+        
+        .nav { background: white; padding: 15px; border-radius: 15px; margin-bottom: 25px; text-align: center; box-shadow: 0 2px 15px rgba(33,150,243,0.08); border: 1px solid rgba(33,150,243,0.1); }
+        .nav a { color: #1976d2; text-decoration: none; margin: 0 15px; padding: 10px 20px; border-radius: 10px; transition: all 0.3s; font-weight: 600; display: inline-block; position: relative; }
+        .nav a:hover { background: #e3f2fd; }
+        .nav a.active { background: linear-gradient(135deg, #42a5f5 0%, #1976d2 100%); color: white; }
+        .cart-badge { position: absolute; top: 5px; right: 10px; background: #f44336; color: white; border-radius: 50%; width: 20px; height: 20px; font-size: 11px; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+        
+        .categories-section { background: white; padding: 25px; border-radius: 15px; margin-bottom: 25px; box-shadow: 0 2px 15px rgba(33,150,243,0.08); border: 1px solid rgba(33,150,243,0.1); }
+        .categories-title { font-size: 22px; font-weight: 700; color: #1976d2; margin-bottom: 18px; }
+        .categories-scroll { display: flex; gap: 15px; overflow-x: auto; padding: 10px 0; scrollbar-width: thin; scrollbar-color: #42a5f5 #e3f2fd; }
+        .categories-scroll::-webkit-scrollbar { height: 8px; }
+        .categories-scroll::-webkit-scrollbar-track { background: #e3f2fd; border-radius: 10px; }
+        .categories-scroll::-webkit-scrollbar-thumb { background: #42a5f5; border-radius: 10px; }
+        .category-item { min-width: 140px; background: #f8fbff; padding: 20px 15px; border-radius: 15px; text-align: center; cursor: pointer; transition: all 0.3s; border: 2px solid #e3f2fd; }
+        .category-item:hover { background: #e3f2fd; transform: translateY(-3px); border-color: #42a5f5; box-shadow: 0 4px 15px rgba(33,150,243,0.15); }
+        .category-item.active { background: linear-gradient(135deg, #42a5f5 0%, #1976d2 100%); color: white; border-color: #1976d2; box-shadow: 0 4px 15px rgba(33,150,243,0.3); }
+        .category-icon { font-size: 36px; margin-bottom: 8px; }
+        .category-name { font-size: 13px; font-weight: 600; line-height: 1.3; }
+        
+        .search-box { background: white; padding: 20px; border-radius: 15px; margin-bottom: 25px; box-shadow: 0 2px 15px rgba(33,150,243,0.08); border: 1px solid rgba(33,150,243,0.1); display: flex; gap: 15px; align-items: center; }
+        .search-box input { flex: 1; padding: 14px 20px; border: 2px solid #e3f2fd; border-radius: 12px; font-size: 15px; transition: all 0.3s; background: #f8fbff; }
+        .search-box input:focus { outline: none; border-color: #42a5f5; background: white; box-shadow: 0 0 0 3px rgba(33,150,243,0.1); }
+        .search-box select { padding: 14px 20px; border: 2px solid #e3f2fd; border-radius: 12px; font-size: 15px; background: #f8fbff; color: #1976d2; font-weight: 600; cursor: pointer; }
+        .search-box select:focus { outline: none; border-color: #42a5f5; }
+        
+        .products { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+        .product { background: white; border-radius: 15px; padding: 25px; box-shadow: 0 2px 15px rgba(33,150,243,0.08); transition: all 0.3s; border: 1px solid rgba(33,150,243,0.1); position: relative; }
+        .product:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(33,150,243,0.2); }
+        .favorite-btn { position: absolute; top: 15px; right: 15px; background: white; border: 2px solid #e3f2fd; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 20px; transition: all 0.3s; z-index: 10; }
+        .favorite-btn:hover { background: #e3f2fd; transform: scale(1.1); }
+        .favorite-btn.active { background: #f44336; border-color: #f44336; }
+        .product h3 { color: #1976d2; margin-bottom: 12px; font-size: 1.2em; }
+        .product p { color: #666; margin-bottom: 10px; line-height: 1.6; font-size: 14px; }
+        .category { background: linear-gradient(135deg, #64b5f6 0%, #42a5f5 100%); color: white; padding: 5px 14px; border-radius: 20px; font-size: 0.75em; display: inline-block; margin-bottom: 12px; font-weight: 600; }
+        .price { font-size: 1.6em; font-weight: 700; color: #1976d2; margin: 15px 0; }
+        .stock { color: #4caf50; font-weight: 600; font-size: 14px; }
+        .buy-btn { background: linear-gradient(135deg, #42a5f5 0%, #1976d2 100%); color: white; border: none; padding: 12px 20px; border-radius: 10px; cursor: pointer; font-weight: 600; transition: all 0.3s; width: 100%; margin-top: 15px; font-size: 15px; }
+        .buy-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(33,150,243,0.3); }
+        .quick-view-btn { background: white; color: #1976d2; border: 2px solid #42a5f5; padding: 10px 20px; border-radius: 10px; cursor: pointer; font-weight: 600; transition: all 0.3s; width: 100%; margin-top: 10px; font-size: 14px; }
+        .quick-view-btn:hover { background: #e3f2fd; }
+        
+        .notification { position: fixed; top: 20px; right: 20px; background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%); color: white; padding: 16px 24px; border-radius: 12px; box-shadow: 0 6px 20px rgba(76,175,80,0.3); z-index: 1000; transform: translateX(400px); transition: all 0.3s; font-weight: 600; }
+        .notification.show { transform: translateX(0); }
+        .notification.error { background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%); box-shadow: 0 6px 20px rgba(244,67,54,0.3); }
+        
+        .loading { text-align: center; color: #1976d2; font-size: 1.2em; margin: 50px 0; }
+        
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center; }
+        .modal.show { display: flex; }
+        .modal-content { background: white; border-radius: 20px; padding: 40px; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto; position: relative; }
+        .modal-close { position: absolute; top: 15px; right: 15px; font-size: 30px; cursor: pointer; color: #1976d2; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: all 0.3s; }
+        .modal-close:hover { background: #e3f2fd; }
+        .modal-image { width: 100%; height: 300px; object-fit: cover; border-radius: 15px; margin-bottom: 20px; }
+        .modal-title { font-size: 24px; color: #1976d2; margin-bottom: 15px; font-weight: 700; }
+        .modal-price { font-size: 28px; color: #1976d2; font-weight: 700; margin: 15px 0; }
+        .modal-description { color: #666; line-height: 1.8; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <div class="container">
+            <div class="logo">🏆 Спортивный магазин</div>
+            <div class="user-menu">
+                <span id="userName">👤 Загрузка...</span>
+                <a href="/logout">🚪 Выйти</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Добро пожаловать в мир спорта!</h1>
+            <p>Всё для спорта и активного образа жизни • 18 товаров • 18 категорий</p>
+        </div>
+        
+        <div class="nav">
+            <a href="/" class="active">🏠 Главная</a>
+            <a href="/products">📦 Каталог</a>
+            <a href="/cart">🛒 Корзина<span class="cart-badge" id="cartBadge" style="display:none;">0</span></a>
+            <a href="/orders">📋 Заказы</a>
+            <a href="/admin" id="adminLink" style="display:none;">⚙️ Админ</a>
+        </div>
+        
+        <div class="categories-section">
+            <div class="categories-title">🎯 Категории товаров</div>
+            <div class="categories-scroll" id="categoriesScroll"></div>
+        </div>
+        
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="🔍 Поиск товаров...">
+            <select id="sortSelect">
+                <option value="">По умолчанию</option>
+                <option value="price-asc">Цена: по возрастанию</option>
+                <option value="price-desc">Цена: по убыванию</option>
+                <option value="name">По названию</option>
+            </select>
+        </div>
+        
+        <div class="products" id="products"></div>
+    </div>
+    
+    <div class="modal" id="quickViewModal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()">×</span>
+            <img id="modalImage" class="modal-image" src="" alt="">
+            <div class="modal-title" id="modalTitle"></div>
+            <div class="category" id="modalCategory"></div>
+            <div class="modal-description" id="modalDescription"></div>
+            <div class="modal-price" id="modalPrice"></div>
+            <p class="stock" id="modalStock"></p>
+            <button class="buy-btn" onclick="addToCartFromModal()">🛒 Добавить в корзину</button>
+        </div>
+    </div>
+    
+    <script>
+        var allProducts = [];
+        var selectedCategory = '';
+        var favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+        var currentModalProduct = null;
+        var categoryIcons = {'Футбол':'⚽','Баскетбол':'🏀','Теннис':'🎾','Фитнес':'💪','Велоспорт':'🚴','Плавание':'🏊','Бокс':'🥊','Бег':'🏃','Волейбол':'🏐','Хоккей':'🏒','Лыжи':'⛷️','Туризм':'🏕️','Настольный теннис':'🏓','Бадминтон':'🏸','Ролики':'🛹','Одежда':'👕','Питание':'🥤','Аксессуары':'🎒'};
+        
+        loadCartCount();
+        
+        fetch('/api/products')
+            .then(response => response.json())
+            .then(products => {
+                allProducts = products;
+                
+                var cats = {};
+                products.forEach(p => { if(!cats[p.category]) cats[p.category] = 0; cats[p.category]++; });
+                
+                var scroll = document.getElementById('categoriesScroll');
+                var allDiv = document.createElement('div');
+                allDiv.className = 'category-item active';
+                allDiv.innerHTML = '<div class="category-icon">🎯</div><div class="category-name">Все товары</div>';
+                allDiv.onclick = function() { selectCategory('', this); };
+                scroll.appendChild(allDiv);
+                
+                Object.keys(cats).forEach(cat => {
+                    var div = document.createElement('div');
+                    div.className = 'category-item';
+                    div.innerHTML = '<div class="category-icon">' + (categoryIcons[cat] || '🎯') + '</div><div class="category-name">' + cat + '</div>';
+                    div.onclick = function() { selectCategory(cat, this); };
+                    scroll.appendChild(div);
+                });
+                
+                displayProducts(products);
+            });
+            
+        function selectCategory(cat, elem) {
+            selectedCategory = cat;
+            var items = document.querySelectorAll('.category-item');
+            items.forEach(function(item) { item.classList.remove('active'); });
+            elem.classList.add('active');
+            filterProducts();
+        }
+        
+        function displayProducts(products) {
+            var container = document.getElementById('products');
+            container.innerHTML = '';
+            
+            if(products.length === 0) {
+                container.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: #1976d2; font-size: 18px; padding: 40px;">Товары не найдены 😔</div>';
+                return;
+            }
+            
+            products.forEach(product => {
+                var div = document.createElement('div');
+                div.className = 'product';
+                const isFav = favorites.includes(product.id);
+                const favIcon = isFav ? '❤️' : '🤍';
+                const favClass = isFav ? 'active' : '';
+                const imgHtml = product.image_url && product.image_url.trim() !== '' ? 
+                    `<img src="${product.image_url}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" style="width: 100%; height: 200px; object-fit: cover; border-radius: 12px; margin-bottom: 15px;"><div style="display:none; width: 100%; height: 200px; background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); border-radius: 12px; align-items: center; justify-content: center; font-size: 60px; margin-bottom: 15px;">🖼️</div>` : 
+                    '<div style="width: 100%; height: 200px; background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 60px; margin-bottom: 15px;">🖼️</div>';
+                div.innerHTML = `
+                    <div class="favorite-btn ${favClass}" onclick="toggleFavorite(${product.id})">${favIcon}</div>
+                    ${imgHtml}
+                    <span class="category">${product.category}</span>
+                    <h3>${product.name}</h3>
+                    <p>${product.description}</p>
+                    <div class="price">${product.price.toLocaleString()} ₽</div>
+                    <p class="stock">✅ В наличии: ${product.stock} шт.</p>
+                    <button class="quick-view-btn" onclick="showQuickView(${product.id})">👁️ Быстрый просмотр</button>
+                    <button class="buy-btn" onclick="addToCart(${product.id})">🛒 Добавить в корзину</button>
+                `;
+                container.appendChild(div);
+            });
+        }
+        
+        function filterProducts() {
+            var searchText = document.getElementById('searchInput').value.toLowerCase();
+            var sortBy = document.getElementById('sortSelect').value;
+            var filtered = allProducts.filter(function(product) {
+                var matchSearch = product.name.toLowerCase().indexOf(searchText) !== -1 || product.description.toLowerCase().indexOf(searchText) !== -1;
+                var matchCategory = !selectedCategory || product.category === selectedCategory;
+                return matchSearch && matchCategory;
+            });
+            
+            if(sortBy === 'price-asc') {
+                filtered.sort((a, b) => a.price - b.price);
+            } else if(sortBy === 'price-desc') {
+                filtered.sort((a, b) => b.price - a.price);
+            } else if(sortBy === 'name') {
+                filtered.sort((a, b) => a.name.localeCompare(b.name));
+            }
+            
+            displayProducts(filtered);
+        }
+        
+        document.getElementById('searchInput').addEventListener('input', filterProducts);
+        document.getElementById('sortSelect').addEventListener('change', filterProducts);
+        
+        function showNotification(message, isError) {
+            var notification = document.createElement('div');
+            notification.className = 'notification' + (isError ? ' error' : '');
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.classList.add('show'), 100);
+            setTimeout(() => { notification.classList.remove('show'); setTimeout(() => notification.remove(), 300); }, 3000);
+        }
+        
+        function addToCart(id) {
+            fetch('/api/cart/add', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: `product_id=${id}`
+            })
+            .then(response => {
+                if(response.ok) {
+                    showNotification('🎉 Товар добавлен в корзину!', false);
+                    loadCartCount();
+                } else showNotification('❌ Ошибка добавления в корзину', true);
+            })
+            .catch(err => showNotification('❌ Ошибка: ' + err.message, true));
+        }
+        
+        function loadCartCount() {
+            fetch('/api/cart')
+                .then(r => r.json())
+                .then(items => {
+                    const badge = document.getElementById('cartBadge');
+                    if(items.length > 0) {
+                        badge.textContent = items.length;
+                        badge.style.display = 'flex';
+                    } else {
+                        badge.style.display = 'none';
+                    }
+                });
+        }
+        
+        function toggleFavorite(id) {
+            const index = favorites.indexOf(id);
+            if(index > -1) {
+                favorites.splice(index, 1);
+                showNotification('💔 Удалено из избранного', false);
+            } else {
+                favorites.push(id);
+                showNotification('❤️ Добавлено в избранное', false);
+            }
+            localStorage.setItem('favorites', JSON.stringify(favorites));
+            filterProducts();
+        }
+        
+        function showQuickView(id) {
+            const product = allProducts.find(p => p.id === id);
+            if(!product) return;
+            
+            currentModalProduct = product;
+            document.getElementById('modalTitle').textContent = product.name;
+            document.getElementById('modalCategory').textContent = product.category;
+            document.getElementById('modalDescription').textContent = product.description;
+            document.getElementById('modalPrice').textContent = product.price.toLocaleString() + ' ₽';
+            document.getElementById('modalStock').textContent = '✅ В наличии: ' + product.stock + ' шт.';
+            
+            const modalImg = document.getElementById('modalImage');
+            if(product.image_url && product.image_url.trim() !== '') {
+                modalImg.src = product.image_url;
+                modalImg.style.display = 'block';
+            } else {
+                modalImg.style.display = 'none';
+            }
+            
+            document.getElementById('quickViewModal').classList.add('show');
+        }
+        
+        function closeModal() {
+            document.getElementById('quickViewModal').classList.remove('show');
+        }
+        
+        function addToCartFromModal() {
+            if(currentModalProduct) {
+                addToCart(currentModalProduct.id);
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>

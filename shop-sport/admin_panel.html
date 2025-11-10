@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Админ-панель - Спортивный магазин</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f5; }
+        
+        .top-bar { background: #1a1a1a; color: white; padding: 8px 0; font-size: 13px; }
+        .top-bar .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; display: flex; justify-content: space-between; }
+        .top-bar a { color: white; text-decoration: none; margin-left: 15px; }
+        
+        .header { background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 100; }
+        .header .container { max-width: 1200px; margin: 0 auto; padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; }
+        .logo { font-size: 28px; font-weight: bold; color: #ff6b35; }
+        .header-icons { display: flex; gap: 20px; align-items: center; }
+        .header-icons a { color: #333; text-decoration: none; font-size: 14px; }
+        .theme-toggle { background: none; border: 2px solid #e0e0e0; padding: 8px 12px; border-radius: 20px; cursor: pointer; font-size: 18px; transition: all 0.3s; }
+        .theme-toggle:hover { background: #f5f5f5; }
+        
+        .nav { background: #2c3e50; }
+        .nav .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; display: flex; gap: 5px; }
+        .nav a { color: white; text-decoration: none; padding: 15px 20px; display: block; transition: background 0.3s; }
+        .nav a:hover, .nav a.active { background: #34495e; }
+        
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .section-title { font-size: 28px; margin: 20px 0; color: #2c3e50; }
+        
+        .admin-section { background: white; border-radius: 12px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 30px; }
+        .admin-section h3 { font-size: 22px; color: #2c3e50; margin-bottom: 20px; }
+        
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group.full { grid-column: 1 / -1; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px; }
+        .form-group input, .form-group textarea { width: 100%; padding: 12px 16px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 14px; transition: all 0.3s; font-family: inherit; }
+        .form-group input:focus, .form-group textarea:focus { outline: none; border-color: #ff6b35; }
+        
+        .btn { padding: 12px 24px; border: none; border-radius: 20px; cursor: pointer; font-weight: 600; transition: all 0.3s; font-size: 14px; }
+        .btn-primary { background: #27ae60; color: white; }
+        .btn-primary:hover { background: #219a52; transform: translateY(-2px); }
+        .btn-edit { background: #3498db; color: white; padding: 8px 16px; font-size: 13px; margin-right: 5px; }
+        .btn-delete { background: #e74c3c; color: white; padding: 8px 16px; font-size: 13px; }
+        .btn-edit:hover, .btn-delete:hover { transform: translateY(-2px); }
+        
+        .products-list { margin-top: 20px; }
+        .product-item { display: flex; align-items: center; padding: 15px; border-bottom: 1px solid #e0e0e0; transition: background 0.3s; }
+        .product-item:hover { background: #f9f9f9; }
+        .product-item:last-child { border-bottom: none; }
+        .product-info { flex: 1; }
+        .product-name { font-size: 16px; font-weight: 600; color: #2c3e50; margin-bottom: 5px; }
+        .product-details { font-size: 13px; color: #666; }
+        .product-price { font-size: 18px; font-weight: bold; color: #e74c3c; margin: 0 20px; }
+        .product-stock { font-size: 14px; color: #27ae60; margin: 0 20px; }
+        
+        .notification { position: fixed; top: 20px; right: 20px; background: #27ae60; color: white; padding: 15px 25px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); z-index: 1000; transform: translateX(400px); transition: all 0.3s; }
+        .notification.show { transform: translateX(0); }
+        .notification.error { background: #e74c3c; }
+        
+        body.dark-theme { background: #1a1a1a; color: #e0e0e0; }
+        body.dark-theme .top-bar { background: #0d0d0d; }
+        body.dark-theme .header { background: #2c2c2c; box-shadow: 0 2px 5px rgba(0,0,0,0.5); }
+        body.dark-theme .logo { color: #ff6b35; }
+        body.dark-theme .header-icons a { color: #e0e0e0; }
+        body.dark-theme .theme-toggle { border-color: #444; }
+        body.dark-theme .theme-toggle:hover { background: #3a3a3a; }
+        body.dark-theme .nav { background: #1f1f1f; }
+        body.dark-theme .nav a { color: #e0e0e0; }
+        body.dark-theme .nav a:hover, body.dark-theme .nav a.active { background: #2c2c2c; }
+        body.dark-theme .section-title { color: #e0e0e0; }
+        body.dark-theme .admin-section { background: #2c2c2c; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+        body.dark-theme .admin-section h3 { color: #e0e0e0; }
+        body.dark-theme .form-group label { color: #e0e0e0; }
+        body.dark-theme .form-group input, body.dark-theme .form-group textarea { background: #1a1a1a; border-color: #444; color: #e0e0e0; }
+        body.dark-theme .product-item { border-bottom-color: #444; }
+        body.dark-theme .product-item:hover { background: #333; }
+        body.dark-theme .product-name { color: #e0e0e0; }
+        body.dark-theme .product-details { color: #999; }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <div class="container">
+            <div>📞 +7 (999) 123-45-67 | 📧 info@sport-shop.ru</div>
+            <div>Администратор <a href="/logout">Выйти</a></div>
+        </div>
+    </div>
+    
+    <div class="header">
+        <div class="container">
+            <div class="logo">🏃 SPORT SHOP</div>
+            <div class="header-icons">
+                <button class="theme-toggle" onclick="toggleTheme()" title="Переключить тему">🌙</button>
+                <a href="/users">👥 Пользователи</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="nav">
+        <div class="container">
+            <a href="/">Главная</a>
+            <a href="/products">Каталог</a>
+            <a href="/orders">Заказы</a>
+            <a href="/admin" class="active">Админ-панель</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <h2 class="section-title">⚙️ Панель администратора</h2>
+        
+        <div class="admin-section">
+            <h3>➕ Добавить новый товар</h3>
+            <form id="addProductForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>📝 Название</label>
+                        <input type="text" name="name" placeholder="Название товара" required>
+                    </div>
+                    <div class="form-group">
+                        <label>🎯 Категория</label>
+                        <input type="text" name="category" placeholder="Категория" required>
+                    </div>
+                    <div class="form-group">
+                        <label>💰 Цена (₽)</label>
+                        <input type="number" name="price" step="0.01" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label>📦 Количество</label>
+                        <input type="number" name="stock" placeholder="0" required>
+                    </div>
+                </div>
+                <div class="form-group full">
+                    <label>📄 Описание</label>
+                    <textarea name="description" rows="3" placeholder="Описание товара"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">✨ Добавить товар</button>
+            </form>
+        </div>
+        
+        <div class="admin-section">
+            <h3>📊 Управление товарами</h3>
+            <div class="products-list" id="productsList"></div>
+        </div>
+    </div>
+    
+    <script>
+        function loadProducts() {
+            fetch('/api/products')
+                .then(response => response.json())
+                .then(products => {
+                    const container = document.getElementById('productsList');
+                    container.innerHTML = '';
+                    products.forEach(product => {
+                        const div = document.createElement('div');
+                        div.className = 'product-item';
+                        div.innerHTML = `
+                            <div class="product-info">
+                                <div class="product-name">${product.name}</div>
+                                <div class="product-details">${product.category} • ${product.description}</div>
+                            </div>
+                            <div class="product-price">${product.price.toLocaleString()} ₽</div>
+                            <div class="product-stock">📦 ${product.stock} шт.</div>
+                            <div>
+                                <button class="btn btn-edit" onclick="editProduct(${product.id})">✏️ Изменить</button>
+                                <button class="btn btn-delete" onclick="deleteProduct(${product.id})">🗑️ Удалить</button>
+                            </div>
+                        `;
+                        container.appendChild(div);
+                    });
+                });
+        }
+
+        document.getElementById('addProductForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            
+            fetch('/api/admin/products', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.text())
+            .then(() => {
+                showNotification('✅ Товар добавлен!', false);
+                this.reset();
+                loadProducts();
+            })
+            .catch(err => showNotification('❌ Ошибка: ' + err, true));
+        });
+
+        function deleteProduct(id) {
+            if(confirm('🗑️ Удалить этот товар?')) {
+                fetch(`/api/admin/products/${id}`, {method: 'DELETE'})
+                    .then(() => {
+                        showNotification('✅ Товар удален!', false);
+                        loadProducts();
+                    });
+            }
+        }
+
+        function editProduct(id) {
+            const newPrice = prompt('💰 Новая цена:');
+            const newStock = prompt('📦 Новое количество:');
+            
+            if(newPrice && newStock) {
+                const formData = new FormData();
+                formData.append('price', newPrice);
+                formData.append('stock', newStock);
+                
+                fetch(`/api/admin/products/${id}`, {
+                    method: 'PUT',
+                    body: formData
+                })
+                .then(() => {
+                    showNotification('✅ Товар обновлен!', false);
+                    loadProducts();
+                });
+            }
+        }
+        
+        function showNotification(message, isError) {
+            const notification = document.createElement('div');
+            notification.className = 'notification' + (isError ? ' error' : '');
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => notification.classList.add('show'), 100);
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+        
+        function toggleTheme() {
+            document.body.classList.toggle('dark-theme');
+            const isDark = document.body.classList.contains('dark-theme');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            document.querySelector('.theme-toggle').textContent = isDark ? '☀️' : '🌙';
+        }
+        
+        if(localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark-theme');
+            document.querySelector('.theme-toggle').textContent = '☀️';
+        }
+
+        loadProducts();
+    </script>
+</body>
+</html>
